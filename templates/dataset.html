@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Dataset - LaptopSentiment AI{% endblock %}
+{% block page_title %}Manajemen Dataset{% endblock %}
+{% block breadcrumb_active %}Dataset{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-8">
+    <div class="card-custom h-100">
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-cloud-arrow-up me-2 text-cyan"></i>Import Dataset Baru (.csv)</h5>
+      <form action="{{ url_for('upload_dataset') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+        <div class="mb-3">
+          <label for="datasetFile" class="form-label text-muted small fw-semibold">Pilih File CSV (Format: review, sentiment)</label>
+          <input class="form-control" type="file" id="datasetFile" name="file" accept=".csv" required>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="submit" class="btn btn-primary-custom" onclick="showLoading('Mengupload Dataset...')">
+            <i class="fa-solid fa-upload"></i> Upload & Simpan Dataset
+          </button>
+          <a href="{{ url_for('reset_dataset') }}" class="btn btn-secondary-custom">
+            <i class="fa-solid fa-rotate-left"></i> Reset Ke Default
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card-custom h-100">
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-circle-info me-2 text-cyan"></i>Informasi Data</h5>
+      <ul class="list-group list-group-flush bg-transparent">
+        <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+          <span class="text-muted"><i class="fa-solid fa-database text-cyan me-2"></i>Total Ulasan</span>
+          <span class="fw-bold fs-6">{{ total_rows }}</span>
+        </li>
+        <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+          <span class="text-muted"><i class="fa-solid fa-thumbs-up text-success me-2"></i>Sentimen Positif</span>
+          <span class="badge badge-positif">{{ positif_count }}</span>
+        </li>
+        <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+          <span class="text-muted"><i class="fa-solid fa-thumbs-down text-danger me-2"></i>Sentimen Negatif</span>
+          <span class="badge badge-negatif">{{ negatif_count }}</span>
+        </li>
+        <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+          <span class="text-muted"><i class="fa-solid fa-minus text-warning me-2"></i>Sentimen Netral</span>
+          <span class="badge badge-netral">{{ netral_count }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card-custom">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h5 class="fw-bold m-0"><i class="fa-solid fa-table me-2 text-cyan"></i>Preview Dataset</h5>
+    <span class="text-muted small">Menampilkan data aktif saat ini</span>
+  </div>
+  <div class="table-responsive">
+    <table id="datasetTable" class="table table-custom align-middle">
+      <thead>
+        <tr>
+          <th style="width: 60px;">No</th>
+          <th>Ulasan Produk Laptop</th>
+          <th style="width: 140px;">Sentimen</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in dataset_rows %}
+        <tr>
+          <td class="fw-semibold text-muted">{{ loop.index }}</td>
+          <td>{{ row.review }}</td>
+          <td>
+            {% if row.sentiment == 'positif' %}
+              <span class="badge-positif"><i class="fa-solid fa-face-smile"></i> Positif</span>
+            {% elif row.sentiment == 'negatif' %}
+              <span class="badge-negatif"><i class="fa-solid fa-face-frown"></i> Negatif</span>
+            {% else %}
+              <span class="badge-netral"><i class="fa-solid fa-face-meh"></i> Netral</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  initDataTable("datasetTable");
+});
+</script>
+{% endblock %}

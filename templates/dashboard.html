@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - LaptopSentiment AI{% endblock %}
+{% block page_title %}Dashboard Analisis Sentimen{% endblock %}
+{% block breadcrumb_active %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-title">Total Dataset</div>
+        <div class="stat-value">{{ stats.total_dataset }}</div>
+      </div>
+      <div class="stat-icon cyan">
+        <i class="fa-solid fa-database"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-title">Data Training</div>
+        <div class="stat-value">{{ stats.total_train }}</div>
+      </div>
+      <div class="stat-icon blue">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-title">Data Testing</div>
+        <div class="stat-value">{{ stats.total_test }}</div>
+      </div>
+      <div class="stat-icon purple">
+        <i class="fa-solid fa-vial"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-title">Akurasi Model</div>
+        <div class="stat-value text-success">{{ stats.accuracy_pct }}%</div>
+      </div>
+      <div class="stat-icon green">
+        <i class="fa-solid fa-bullseye"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-4">
+    <div class="stat-card">
+      <div>
+        <div class="stat-title">Precision</div>
+        <div class="stat-value text-info">{{ stats.precision_pct }}%</div>
+      </div>
+      <div class="stat-icon cyan">
+        <i class="fa-solid fa-crosshair"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-4">
+    <div class="stat-card">
+      <div>
+        <div class="stat-title">Recall</div>
+        <div class="stat-value text-warning">{{ stats.recall_pct }}%</div>
+      </div>
+      <div class="stat-icon amber">
+        <i class="fa-solid fa-rotate-left"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-4">
+    <div class="stat-card">
+      <div>
+        <div class="stat-title">F1 Score</div>
+        <div class="stat-value text-primary">{{ stats.f1_score_pct }}%</div>
+      </div>
+      <div class="stat-icon blue">
+        <i class="fa-solid fa-chart-line"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card-custom h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="fw-bold m-0"><i class="fa-solid fa-chart-pie me-2 text-cyan"></i>Grafik Distribusi Sentimen</h5>
+        <span class="badge bg-light text-dark rounded-pill px-3 py-2 border">Dataset Utuh</span>
+      </div>
+      <div style="position: relative; height: 280px;" class="d-flex align-items-center justify-content-center">
+        <canvas id="sentimentChart" data-positif="{{ stats.positif_count }}" data-negatif="{{ stats.negatif_count }}" data-netral="{{ stats.netral_count }}"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card-custom h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="fw-bold m-0"><i class="fa-solid fa-table-cells me-2 text-cyan"></i>Grafik Confusion Matrix</h5>
+        <a href="{{ url_for('evaluation_page') }}" class="btn btn-sm btn-outline-info rounded-pill px-3">Lihat Detail</a>
+      </div>
+      <div class="text-center p-2">
+        {% if cm_exists %}
+          <img src="{{ url_for('static', filename='img/confusion_matrix.png') }}?t={{ time_stamp }}" class="img-fluid rounded-3 shadow-sm border" alt="Confusion Matrix Heatmap" style="max-height: 270px;">
+        {% else %}
+          <div class="py-5 text-muted">
+            <i class="fa-solid fa-triangle-exclamation fa-3x mb-3 text-warning"></i>
+            <h6>Model belum dilatih</h6>
+            <p class="small">Silahkan lakukan Training Model terlebih dahulu untuk menampilkan Confusion Matrix.</p>
+            <a href="{{ url_for('training_page') }}" class="btn btn-sm btn-primary-custom mt-2">Latih Model Sekarang</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const canvas = document.getElementById("sentimentChart");
+  if (!canvas) return;
+
+  const positif = parseInt(canvas.getAttribute("data-positif") || "0", 10);
+  const negatif = parseInt(canvas.getAttribute("data-negatif") || "0", 10);
+  const netral = parseInt(canvas.getAttribute("data-netral") || "0", 10);
+
+  const ctx = canvas.getContext("2d");
+  new Chart(ctx, {
+    type: "doughnut",
+    data: {
+      labels: ["Positif", "Negatif", "Netral"],
+      datasets: [{
+        data: [positif, negatif, netral],
+        backgroundColor: ["#22C55E", "#EF4444", "#F59E0B"],
+        borderWidth: 2,
+        borderColor: "#FFFFFF"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: {
+            font: { family: "Poppins", size: 12 },
+            usePointStyle: true,
+            padding: 20
+          }
+        }
+      },
+      cutout: "70%"
+    }
+  });
+});
+</script>
+{% endblock %}

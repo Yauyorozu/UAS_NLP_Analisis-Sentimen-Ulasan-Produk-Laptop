@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Contoh Dataset - LaptopSentiment AI{% endblock %}
+{% block page_title %}Contoh Ulasan Laptop{% endblock %}
+{% block breadcrumb_active %}Contoh Dataset{% endblock %}
+
+{% block content %}
+<div class="card-custom mb-4">
+  <div class="d-flex align-items-center justify-content-between">
+    <div>
+      <h5 class="fw-bold m-0"><i class="fa-solid fa-list-check me-2 text-cyan"></i>Kumpulan Sample Ulasan Laptop</h5>
+      <p class="text-muted small m-0 mt-1">Pilih salah satu ulasan sampel di bawah untuk langsung melakukan pengujian pada halaman prediksi.</p>
+    </div>
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">12 Contoh Terpilih</span>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for sample in samples %}
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="card-custom h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          {% if sample.sentiment == 'positif' %}
+            <span class="badge-positif"><i class="fa-solid fa-thumbs-up"></i> Positif</span>
+          {% elif sample.sentiment == 'negatif' %}
+            <span class="badge-negatif"><i class="fa-solid fa-thumbs-down"></i> Negatif</span>
+          {% else %}
+            <span class="badge-netral"><i class="fa-solid fa-minus"></i> Netral</span>
+          {% endif %}
+          <span class="text-muted small fw-semibold">Sample #{{ loop.index }}</span>
+        </div>
+
+        <p class="card-text text-dark fw-medium mb-3" style="line-height: 1.6;">"{{ sample.review }}"</p>
+      </div>
+
+      <form action="{{ url_for('prediction_page') }}" method="POST">
+        <input type="hidden" name="review_text" value="{{ sample.review }}">
+        <button type="submit" class="btn btn-outline-info w-100 rounded-3 btn-sm fw-semibold" onclick="showLoading('Menganalisis Ulasan...')">
+          <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Uji Ulasan Ini
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Preprocessing - LaptopSentiment AI{% endblock %}
+{% block page_title %}Tahapan Preprocessing NLP{% endblock %}
+{% block breadcrumb_active %}Preprocessing{% endblock %}
+
+{% block content %}
+<div class="card-custom mb-4">
+  <h5 class="fw-bold mb-3"><i class="fa-solid fa-flask-vial me-2 text-cyan"></i>Uji Tahapan Preprocessing Teks Kustom</h5>
+  <div class="row g-2">
+    <div class="col-12 col-md-9">
+      <input type="text" id="customInputText" class="form-control" placeholder="Ketik kalimat ulasan laptop di sini untuk melihat proses NLP secara langsung..." value="Laptop ini sangat kencang, baterainya awet 10 jam dan harganya murah!">
+    </div>
+    <div class="col-12 col-md-3">
+      <button class="btn btn-primary-custom w-100 justify-content-center" id="testProcessBtn">
+        <i class="fa-solid fa-play"></i> Proses Teks
+      </button>
+    </div>
+  </div>
+
+  <div id="liveResultBox" class="mt-4 p-3 rounded-3 bg-light border" style="display: none;">
+    <h6 class="fw-bold text-cyan mb-3"><i class="fa-solid fa-list-check me-2"></i>Hasil Preprocessing Teks:</h6>
+    <div class="row g-3">
+      <div class="col-12 col-md-4">
+        <div class="small text-muted fw-bold">Case Folding:</div>
+        <div id="resCaseFolding" class="p-2 bg-white rounded border mt-1 small"></div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="small text-muted fw-bold">Cleaning & Normalization:</div>
+        <div id="resCleaning" class="p-2 bg-white rounded border mt-1 small"></div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="small text-muted fw-bold">Tokenizing:</div>
+        <div id="resToken" class="p-2 bg-white rounded border mt-1 small text-primary fw-semibold"></div>
+      </div>
+      <div class="col-12 col-md-6">
+        <div class="small text-muted fw-bold">Stopword Removal:</div>
+        <div id="resStopword" class="p-2 bg-white rounded border mt-1 small"></div>
+      </div>
+      <div class="col-12 col-md-6">
+        <div class="small text-muted fw-bold">Stemming (Sastrawi):</div>
+        <div id="resStemming" class="p-2 bg-white rounded border mt-1 small text-success fw-bold"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card-custom">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h5 class="fw-bold m-0"><i class="fa-solid fa-table-list me-2 text-cyan"></i>Tabel Preprocessing Dataset</h5>
+    <span class="text-muted small">Menampilkan 50 data teratas dari dataset</span>
+  </div>
+
+  <div class="table-responsive">
+    <table id="preprocessingTable" class="table table-custom align-middle">
+      <thead>
+        <tr>
+          <th style="width: 50px;">No</th>
+          <th>Review Asli</th>
+          <th>Case Folding</th>
+          <th>Cleaning</th>
+          <th>Token</th>
+          <th>Stopword Removal</th>
+          <th>Stemming</th>
+          <th>TF-IDF Top Terms</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in preprocessed_data %}
+        <tr>
+          <td class="fw-semibold text-muted">{{ loop.index }}</td>
+          <td><span class="small">{{ row.review_asli }}</span></td>
+          <td><span class="small text-muted">{{ row.case_folding }}</span></td>
+          <td><span class="small text-muted">{{ row.cleaning }}</span></td>
+          <td><span class="badge bg-light text-dark border small">{{ row.token_str }}</span></td>
+          <td><span class="small text-secondary">{{ row.stopword_removal }}</span></td>
+          <td><span class="small fw-semibold text-cyan">{{ row.stemming }}</span></td>
+          <td><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle small">{{ row.tfidf }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  initDataTable("preprocessingTable");
+
+  const testBtn = document.getElementById("testProcessBtn");
+  if (testBtn) {
+    testBtn.addEventListener("click", function () {
+      const text = document.getElementById("customInputText").value;
+      if (!text.trim()) return;
+
+      showLoading("Memproses Preprocessing Teks...");
+      fetch("/api/preprocess", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text })
+      })
+      .then(res => res.json())
+      .then(data => {
+        hideLoading();
+        if (data.status === "success") {
+          document.getElementById("resCaseFolding").textContent = data.data.case_folding;
+          document.getElementById("resCleaning").textContent = data.data.cleaning;
+          document.getElementById("resToken").textContent = data.data.token.join(", ");
+          document.getElementById("resStopword").textContent = data.data.stopword_removal;
+          document.getElementById("resStemming").textContent = data.data.stemming;
+          document.getElementById("liveResultBox").style.display = "block";
+        }
+      })
+      .catch(err => {
+        hideLoading();
+        console.error(err);
+      });
+    });
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Training Model - LaptopSentiment AI{% endblock %}
+{% block page_title %}Training Model Machine Learning{% endblock %}
+{% block breadcrumb_active %}Training Model{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-7">
+    <div class="card-custom h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="fw-bold m-0"><i class="fa-solid fa-sliders me-2 text-cyan"></i>Konfigurasi Training Model</h5>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">Scikit-Learn</span>
+      </div>
+
+      <div class="table-responsive mb-3">
+        <table class="table table-borderless align-middle m-0">
+          <tbody>
+            <tr>
+              <td class="text-muted fw-semibold" style="width: 200px;">Algoritma Model:</td>
+              <td><span class="fw-bold text-dark">Multinomial Naive Bayes</span></td>
+            </tr>
+            <tr>
+              <td class="text-muted fw-semibold">Ekstraksi Fitur:</td>
+              <td><span class="fw-bold text-dark">TF-IDF Vectorizer</span></td>
+            </tr>
+            <tr>
+              <td class="text-muted fw-semibold">Rasio Data Split:</td>
+              <td><span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3">80% Training : 20% Testing</span></td>
+            </tr>
+            <tr>
+              <td class="text-muted fw-semibold">Random State:</td>
+              <td><code>42</code></td>
+            </tr>
+            <tr>
+              <td class="text-muted fw-semibold">Penyimpanan Model:</td>
+              <td><span class="text-success fw-semibold"><i class="fa-solid fa-file-export me-1"></i>joblib (model/sentiment_model.joblib)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="my-3">
+
+      <div class="d-flex align-items-center gap-3">
+        <button id="startTrainBtn" class="btn btn-primary-custom btn-lg" data-action="{{ url_for('execute_training') }}">
+          <i class="fa-solid fa-play"></i> Mulai Training Model
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card-custom h-100">
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-square-poll-vertical me-2 text-cyan"></i>Status & Hasil Training</h5>
+
+      {% if trained %}
+        <div class="alert alert-success border-0 shadow-sm rounded-3 mb-3">
+          <div class="d-flex align-items-center">
+            <i class="fa-solid fa-circle-check fa-2x me-3 text-success"></i>
+            <div>
+              <h6 class="fw-bold m-0 text-success">Model Berhasil Dibuat!</h6>
+              <span class="small text-muted">Model joblib siap digunakan untuk prediksi.</span>
+            </div>
+          </div>
+        </div>
+
+        <ul class="list-group list-group-flush bg-transparent">
+          <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+            <span class="text-muted"><i class="fa-solid fa-database me-2 text-cyan"></i>Total Data Training</span>
+            <span class="fw-bold fs-6">{{ metrics.train_data_count }}</span>
+          </li>
+          <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+            <span class="text-muted"><i class="fa-solid fa-vial me-2 text-purple"></i>Total Data Testing</span>
+            <span class="fw-bold fs-6">{{ metrics.test_data_count }}</span>
+          </li>
+          <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+            <span class="text-muted"><i class="fa-solid fa-stopwatch me-2 text-warning"></i>Waktu Training</span>
+            <span class="fw-bold text-dark">{{ metrics.training_time }} detik</span>
+          </li>
+          <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+            <span class="text-muted"><i class="fa-solid fa-bullseye me-2 text-success"></i>Akurasi Model</span>
+            <span class="badge bg-success text-white px-3 py-2 rounded-pill fs-6">{{ metrics.accuracy_pct }}%</span>
+          </li>
+        </ul>
+
+        <div class="mt-4">
+          <a href="{{ url_for('evaluation_page') }}" class="btn btn-outline-info w-100 rounded-3 fw-semibold">
+            <i class="fa-solid fa-chart-column me-2"></i> Lihat Evaluasi Lengkap
+          </a>
+        </div>
+      {% else %}
+        <div class="py-5 text-center text-muted">
+          <i class="fa-solid fa-brain fa-3x mb-3 text-secondary"></i>
+          <h6>Belum ada model yang dilatih</h6>
+          <p class="small">Klik tombol "Mulai Training Model" di sebelah kiri untuk membuat model Naive Bayes baru.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const trainBtn = document.getElementById("startTrainBtn");
+  if (trainBtn) {
+    trainBtn.addEventListener("click", function () {
+      const actionUrl = trainBtn.getAttribute("data-action");
+      confirmAction(
+        "Mulai Training Model?",
+        "Proses ini akan membagi dataset 80:20, mengekstraksi TF-IDF, melatih Multinomial Naive Bayes, dan menyimpan model joblib.",
+        "Ya, Latih Sekarang",
+        function () {
+          showLoading("Melatih Model Naive Bayes & TF-IDF...");
+          window.location.href = actionUrl;
+        }
+      );
+    });
+  }
+});
+</script>
+{% endblock %}

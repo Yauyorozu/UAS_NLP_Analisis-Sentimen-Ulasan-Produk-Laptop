@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Prediksi Sentimen - LaptopSentiment AI{% endblock %}
+{% block page_title %}Uji Prediksi Sentimen Ulasan Laptop{% endblock %}
+{% block breadcrumb_active %}Prediksi{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card-custom h-100">
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-pen-to-square me-2 text-cyan"></i>Input Ulasan Laptop</h5>
+      <form action="{{ url_for('prediction_page') }}" method="POST" id="predictForm">
+        <div class="mb-3">
+          <label for="reviewText" class="form-label text-muted small fw-semibold">Tulis ulasan produk laptop yang ingin dianalisis:</label>
+          <textarea class="form-control" id="reviewText" name="review_text" rows="5" placeholder="Contoh: Laptop ini performanya kencang sekali untuk rendering video, tapi sayangnya baterai cepat habis..." required>{{ input_text or '' }}</textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label text-muted small fw-semibold d-block mb-1">Contoh Cepat Ulasan:</label>
+          <div class="d-flex flex-wrap">
+            <span class="chip-sample" onclick="fillReview('Laptop ini sangat kencang, layar jernih, dan baterai tahan seharian!')"><i class="fa-solid fa-plus me-1 text-success"></i>Positif Cepat</span>
+            <span class="chip-sample" onclick="fillReview('Baterai cepat habis, kipas bising, dan sering blue screen saat game.')"><i class="fa-solid fa-minus me-1 text-danger"></i>Negatif Cepat</span>
+            <span class="chip-sample" onclick="fillReview('Spesifikasi standar untuk kantor, harganya lumayan sesuai kualitas.')"><i class="fa-solid fa-equals me-1 text-warning"></i>Netral Cepat</span>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button type="submit" class="btn btn-primary-custom w-100 justify-content-center btn-lg" onclick="showLoading('Menganalisis Sentimen...')">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Analisis Sentimen
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card-custom h-100">
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-square-poll-horizontal me-2 text-cyan"></i>Hasil Prediksi Sentimen</h5>
+
+      {% if result %}
+        {% if result.error %}
+          <div class="alert alert-warning border-0 shadow-sm rounded-3">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>{{ result.error }}
+          </div>
+        {% else %}
+          <div class="p-3 rounded-3 bg-light border mb-4 text-center">
+            <div class="text-muted small fw-semibold mb-1">Hasil Sentimen Terprediksi:</div>
+            <div class="display-6 fw-bold mb-2">
+              {% if result.sentiment == 'positif' %}
+                <span class="text-success"><i class="fa-solid fa-face-smile me-2"></i>Positif</span>
+              {% elif result.sentiment == 'negatif' %}
+                <span class="text-danger"><i class="fa-solid fa-face-frown me-2"></i>Negatif</span>
+              {% else %}
+                <span class="text-warning"><i class="fa-solid fa-face-meh me-2"></i>Netral</span>
+              {% endif %}
+            </div>
+
+            <div class="d-flex align-items-center justify-content-center gap-2 mt-2">
+              <span class="text-muted small fw-bold">Confidence Score:</span>
+              <span class="badge bg-dark text-white rounded-pill px-3 py-1 fs-6">{{ result.confidence_score }}%</span>
+            </div>
+            
+            <div class="mt-3 px-3">
+              <div class="progress-custom">
+                <div class="progress-bar-cyan" style="width: {{ result.confidence_score }}%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <h6 class="fw-bold mb-3 text-cyan"><i class="fa-solid fa-chart-simple me-2"></i>Probabilitas Setiap Kelas:</h6>
+          <div class="space-y-3">
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small fw-bold mb-1">
+                <span class="text-success"><i class="fa-solid fa-face-smile me-1"></i> Positif</span>
+                <span>{{ result.probabilities.positif }}%</span>
+              </div>
+              <div class="progress-custom">
+                <div class="progress-bar bg-success" style="width: {{ result.probabilities.positif }}%;"></div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small fw-bold mb-1">
+                <span class="text-danger"><i class="fa-solid fa-face-frown me-1"></i> Negatif</span>
+                <span>{{ result.probabilities.negatif }}%</span>
+              </div>
+              <div class="progress-custom">
+                <div class="progress-bar bg-danger" style="width: {{ result.probabilities.negatif }}%;"></div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small fw-bold mb-1">
+                <span class="text-warning"><i class="fa-solid fa-face-meh me-1"></i> Netral</span>
+                <span>{{ result.probabilities.netral }}%</span>
+              </div>
+              <div class="progress-custom">
+                <div class="progress-bar bg-warning" style="width: {{ result.probabilities.netral }}%;"></div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="py-5 text-center text-muted">
+          <i class="fa-solid fa-comment-dots fa-3x mb-3 text-secondary"></i>
+          <h6>Hasil prediksi akan muncul di sini</h6>
+          <p class="small">Masukkan teks ulasan di sebelah kiri dan klik tombol "Analisis Sentimen".</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function fillReview(text) {
+  document.getElementById("reviewText").value = text;
+}
+</script>
+{% endblock %}

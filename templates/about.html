@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Tentang - LaptopSentiment AI{% endblock %}
+{% block page_title %}Tentang Aplikasi{% endblock %}
+{% block breadcrumb_active %}Tentang{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-8">
+    <div class="card-custom h-100">
+      <h4 class="fw-bold text-cyan mb-3"><i class="fa-solid fa-laptop-code me-2"></i>LaptopSentiment AI</h4>
+      <p class="text-dark leading-relaxed">
+        <strong>LaptopSentiment AI</strong> adalah sistem analisis sentimen cerdas berbahasa Indonesia berbasis Web Full-Stack yang dirancang khusus untuk mengklasifikasikan ulasan produk laptop ke dalam tiga kelas sentimen: <strong>Positif</strong>, <strong>Negatif</strong>, dan <strong>Netral</strong>.
+      </p>
+      <p class="text-muted leading-relaxed">
+        Aplikasi ini memproses teks ulasan pengguna melalui pipeline <em>Natural Language Processing (NLP)</em> yang komprehensif (menggunakan pustaka <strong>Sastrawi</strong> untuk pembuangan kata henti dan pemotongan kata dasar/stemming) serta metode pembobotan <strong>TF-IDF Vectorization</strong> dan klasifikasi Machine Learning <strong>Multinomial Naive Bayes</strong>.
+      </p>
+
+      <hr class="my-4">
+
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-square-root-variable me-2 text-cyan"></i>Metode Multinomial Naive Bayes</h5>
+      <p class="text-muted small leading-relaxed mb-3">
+        Multinomial Naive Bayes adalah varian algoritma Naive Bayes yang sangat efektif untuk klasifikasi teks dengan fitur frekuensi kata atau bobot TF-IDF. Berdasarkan Teorema Bayes dengan asumsi independensi antar fitur:
+      </p>
+      <div class="p-3 bg-light rounded-3 border font-monospace text-center mb-3">
+        P(C | d) = [ P(C) * &prod; P(t<sub>i</sub> | C) ] / P(d)
+      </div>
+      <p class="text-muted small">
+        Dimana <code>P(C | d)</code> adalah probabilitas kelas sentimen <em>C</em> untuk dokumen ulasan <em>d</em>, <code>P(C)</code> adalah probabilitas prior kelas, dan <code>P(t<sub>i</sub> | C)</code> adalah probabilitas kemunculan term <em>t<sub>i</sub></em> pada kelas <em>C</em>.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="card-custom h-100">
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-layer-group me-2 text-cyan"></i>Teknologi & Library</h5>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge bg-dark text-white p-2 px-3 rounded-pill"><i class="fa-brands fa-python me-1 text-warning"></i> Python 3</span>
+        <span class="badge bg-primary text-white p-2 px-3 rounded-pill"><i class="fa-solid fa-pepper-hot me-1"></i> Flask</span>
+        <span class="badge bg-info text-white p-2 px-3 rounded-pill">Pandas & NumPy</span>
+        <span class="badge bg-warning text-dark p-2 px-3 rounded-pill">Scikit-Learn</span>
+        <span class="badge bg-success text-white p-2 px-3 rounded-pill">Sastrawi NLP</span>
+        <span class="badge bg-danger text-white p-2 px-3 rounded-pill">Matplotlib & Seaborn</span>
+        <span class="badge bg-secondary text-white p-2 px-3 rounded-pill">Joblib Persistence</span>
+        <span class="badge bg-primary text-white p-2 px-3 rounded-pill"><i class="fa-brands fa-bootstrap me-1"></i> Bootstrap 5</span>
+        <span class="badge bg-success text-white p-2 px-3 rounded-pill">Chart.js</span>
+        <span class="badge bg-info text-white p-2 px-3 rounded-pill">DataTables</span>
+        <span class="badge bg-danger text-white p-2 px-3 rounded-pill">SweetAlert2</span>
+        <span class="badge bg-dark text-white p-2 px-3 rounded-pill"><i class="fa-brands fa-font-awesome me-1 text-info"></i> FontAwesome 6</span>
+      </div>
+
+      <hr class="my-4">
+
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-database me-2 text-cyan"></i>Dataset Info</h5>
+      <p class="small text-muted mb-2">Dataset default berisi ulasan laptop Indonesia berlabel:</p>
+      <ul class="small text-muted ps-3">
+        <li><strong>Format:</strong> <code>review, sentiment</code></li>
+        <li><strong>Kelas:</strong> positif, negatif, netral</li>
+        <li><strong>Split Data:</strong> 80% Train, 20% Test (Stratified)</li>
+        <li><strong>Random State:</strong> 42</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card-custom">
+  <h5 class="fw-bold mb-4"><i class="fa-solid fa-diagram-project me-2 text-cyan"></i>Alur Sistem & Flow Aplikasi</h5>
+
+  <div class="row g-3 text-center">
+    <div class="col-12 col-sm-6 col-md-3">
+      <div class="p-3 rounded-3 bg-light border h-100">
+        <div class="stat-icon cyan mx-auto mb-3"><i class="fa-solid fa-file-csv"></i></div>
+        <h6 class="fw-bold">1. Input Dataset</h6>
+        <p class="small text-muted m-0">Upload CSV atau gunakan dataset bawaan ulasan laptop.</p>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-3">
+      <div class="p-3 rounded-3 bg-light border h-100">
+        <div class="stat-icon blue mx-auto mb-3"><i class="fa-solid fa-gears"></i></div>
+        <h6 class="fw-bold">2. NLP Preprocessing</h6>
+        <p class="small text-muted m-0">Case folding, cleaning, stopword removal & stemming Sastrawi.</p>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-3">
+      <div class="p-3 rounded-3 bg-light border h-100">
+        <div class="stat-icon purple mx-auto mb-3"><i class="fa-solid fa-brain"></i></div>
+        <h6 class="fw-bold">3. TF-IDF & Naive Bayes</h6>
+        <p class="small text-muted m-0">Ekstraksi bobot kata dan pelatihan MultinomialNB (80:20).</p>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-3">
+      <div class="p-3 rounded-3 bg-light border h-100">
+        <div class="stat-icon green mx-auto mb-3"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        <h6 class="fw-bold">4. Evaluasi & Prediksi</h6>
+        <p class="small text-muted m-0">Pengujian akurasi, confusion matrix heatmap & prediksi real-time.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

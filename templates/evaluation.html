@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Evaluasi Model - LaptopSentiment AI{% endblock %}
+{% block page_title %}Evaluasi Performa Model{% endblock %}
+{% block breadcrumb_active %}Evaluasi{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-title">Accuracy</div>
+        <div class="stat-value text-success">{{ metrics.accuracy_pct }}%</div>
+      </div>
+      <div class="stat-icon green">
+        <i class="fa-solid fa-bullseye"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-title">Precision (Macro)</div>
+        <div class="stat-value text-info">{{ metrics.precision_pct }}%</div>
+      </div>
+      <div class="stat-icon cyan">
+        <i class="fa-solid fa-crosshair"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-title">Recall (Macro)</div>
+        <div class="stat-value text-warning">{{ metrics.recall_pct }}%</div>
+      </div>
+      <div class="stat-icon amber">
+        <i class="fa-solid fa-rotate-left"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-title">F1 Score (Macro)</div>
+        <div class="stat-value text-primary">{{ metrics.f1_score_pct }}%</div>
+      </div>
+      <div class="stat-icon blue">
+        <i class="fa-solid fa-chart-line"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card-custom h-100">
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-table-cells-large me-2 text-cyan"></i>Classification Report</h5>
+      <div class="table-responsive">
+        <table class="table table-custom align-middle">
+          <thead>
+            <tr>
+              <th>Kelas Sentimen</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-Score</th>
+              <th>Support</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if metrics.classification_report %}
+              {% for label in ['positif', 'negatif', 'netral'] %}
+                {% if label in metrics.classification_report %}
+                <tr>
+                  <td>
+                    {% if label == 'positif' %}
+                      <span class="badge-positif"><i class="fa-solid fa-face-smile"></i> Positif</span>
+                    {% elif label == 'negatif' %}
+                      <span class="badge-negatif"><i class="fa-solid fa-face-frown"></i> Negatif</span>
+                    {% else %}
+                      <span class="badge-netral"><i class="fa-solid fa-face-meh"></i> Netral</span>
+                    {% endif %}
+                  </td>
+                  <td class="fw-semibold">{{ (metrics.classification_report[label]['precision'] * 100) | round(2) }}%</td>
+                  <td class="fw-semibold">{{ (metrics.classification_report[label]['recall'] * 100) | round(2) }}%</td>
+                  <td class="fw-semibold">{{ (metrics.classification_report[label]['f1-score'] * 100) | round(2) }}%</td>
+                  <td><span class="badge bg-light text-dark border">{{ metrics.classification_report[label]['support'] }}</span></td>
+                </tr>
+                {% endif %}
+              {% endfor %}
+              
+              {% if 'macro avg' in metrics.classification_report %}
+              <tr class="table-light fw-bold">
+                <td>Macro Average</td>
+                <td>{{ (metrics.classification_report['macro avg']['precision'] * 100) | round(2) }}%</td>
+                <td>{{ (metrics.classification_report['macro avg']['recall'] * 100) | round(2) }}%</td>
+                <td>{{ (metrics.classification_report['macro avg']['f1-score'] * 100) | round(2) }}%</td>
+                <td>{{ metrics.classification_report['macro avg']['support'] }}</td>
+              </tr>
+              {% endif %}
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card-custom h-100 text-center">
+      <h5 class="fw-bold mb-3 text-start"><i class="fa-solid fa-fire me-2 text-cyan"></i>Confusion Matrix Heatmap</h5>
+      {% if cm_exists %}
+        <img src="{{ url_for('static', filename='img/confusion_matrix.png') }}?t={{ time_stamp }}" class="img-fluid rounded-3 shadow-sm border" alt="Confusion Matrix Heatmap" style="max-height: 320px;">
+      {% else %}
+        <div class="py-5 text-muted">
+          <i class="fa-solid fa-chart-area fa-3x mb-3 text-warning"></i>
+          <h6>Confusion Matrix belum dibuat</h6>
+          <p class="small">Silahkan lakukan Training Model terlebih dahulu.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

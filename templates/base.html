@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LaptopSentiment AI{% endblock %}</title>
+  <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.png') }}" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner-custom"></div>
+    <h5 id="loadingText" class="fw-semibold">Memproses Data...</h5>
+  </div>
+
+  <div id="wrapper">
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo-icon">
+          <i class="fa-solid fa-laptop-code"></i>
+        </div>
+        <div class="sidebar-logo-text">
+          Laptop<span>Sentiment</span>
+        </div>
+      </div>
+      <ul class="sidebar-menu">
+        <li>
+          <a href="{{ url_for('dashboard') }}" class="sidebar-item-link {% if active_page == 'dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('dataset_page') }}" class="sidebar-item-link {% if active_page == 'dataset' %}active{% endif %}">
+            <i class="fa-solid fa-database"></i>
+            <span>Dataset</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('preprocessing_page') }}" class="sidebar-item-link {% if active_page == 'preprocessing' %}active{% endif %}">
+            <i class="fa-solid fa-gears"></i>
+            <span>Preprocessing</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('training_page') }}" class="sidebar-item-link {% if active_page == 'training' %}active{% endif %}">
+            <i class="fa-solid fa-brain"></i>
+            <span>Training Model</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('evaluation_page') }}" class="sidebar-item-link {% if active_page == 'evaluation' %}active{% endif %}">
+            <i class="fa-solid fa-chart-column"></i>
+            <span>Evaluasi</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('prediction_page') }}" class="sidebar-item-link {% if active_page == 'prediction' %}active{% endif %}">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Prediksi</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('sample_dataset_page') }}" class="sidebar-item-link {% if active_page == 'sample_dataset' %}active{% endif %}">
+            <i class="fa-solid fa-list-check"></i>
+            <span>Contoh Dataset</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('about_page') }}" class="sidebar-item-link {% if active_page == 'about' %}active{% endif %}">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Tentang</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <div id="content-area">
+      <header class="navbar-main">
+        <div class="d-flex align-items-center gap-3">
+          <button id="sidebarToggleBtn" class="btn-icon-circle d-lg-none sidebar-toggle-btn">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="header-search d-none d-md-block">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Cari ulasan, fitur...">
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="refreshBtn" class="btn-icon-circle" title="Refresh Halaman">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+          <button id="darkToggleBtn" class="btn-icon-circle" title="Toggle Tema">
+            <i id="themeIcon" class="fa-solid fa-moon"></i>
+          </button>
+
+          <div class="dropdown">
+            <div class="user-profile-badge" data-bs-toggle="dropdown" aria-expanded="false">
+              <div class="user-avatar">AI</div>
+              <div class="user-name d-none d-sm-block">Admin AI</div>
+              <i class="fa-solid fa-chevron-down text-muted ms-1" style="font-size: 0.75rem;"></i>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li><a class="dropdown-item fw-medium" href="{{ url_for('about_page') }}"><i class="fa-solid fa-user me-2 text-info"></i>Profil AI</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger fw-medium" href="{{ url_for('reset_dataset') }}"><i class="fa-solid fa-arrow-rotate-left me-2"></i>Reset Default Data</a></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-body">
+        <div class="page-header-block">
+          <h2 class="page-title">{% block page_title %}Dashboard{% endblock %}</h2>
+          <ul class="breadcrumb-custom">
+            <li><a href="{{ url_for('dashboard') }}"><i class="fa-solid fa-house"></i> Home</a></li>
+            <li><i class="fa-solid fa-chevron-right text-muted" style="font-size: 0.7rem;"></i></li>
+            <li class="active text-capitalize">{% block breadcrumb_active %}Dashboard{% endblock %}</li>
+          </ul>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4" role="alert">
+                <i class="fa-solid {% if category == 'success' %}fa-circle-check text-success{% else %}fa-circle-exclamation text-danger{% endif %} me-2 fs-5"></i>
+                <span>{{ message }}</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="footer-main">
+        <div>Copyright &copy; <span class="fw-semibold text-cyan">LaptopSentiment AI</span> 2026. All Rights Reserved.</div>
+        <div class="d-none d-sm-block">Multinomial Naive Bayes Model</div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
